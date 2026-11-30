@@ -1,1 +1,28 @@
-
+name: flood-alert
+on:
+  schedule:
+    - cron: 0 */3 * * *
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+      - run: pip install openpyxl
+      - run: python flood_alert.py
+        env:
+          LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
+          LINE_TO: ${{ secrets.LINE_TO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: |
+          git config user.name bot
+          git config user.email bot@example.com
+          git add -f out/state.json out/latest.json out/dashboard.html
+          git commit -m update || true
+          git push
