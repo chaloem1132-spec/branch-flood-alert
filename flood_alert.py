@@ -25,6 +25,10 @@ TW_MAX_AGE_H = 24        # ตัดข้อมูลสถานีที่�
 TW_RAIN_URL = "https://api-v3.thaiwater.net/api/v1/thaiwater30/public/rain_24h"
 TW_RAIN_MAX_AGE_H = 12
 TW_POINTS = {3: 5, 4: 15, 5: 25}   # situation_level -> คะแนน (1-2 = 0)
+# กฎบังคับขึ้นระดับเตือนภัยจากสถานีล้นตลิ่ง (ระดับ 5): ต้องมีสถานีล้นห่างไม่เกิน TW_OVERRIDE_KM
+# หรือมีสถานีล้นตลิ่งพร้อมกันตั้งแต่ TW_OVERRIDE_COUNT สถานีในรัศมีค้นหา  (นอกนั้นแค่เพิ่มคะแนน + แสดงเหตุผล)
+TW_OVERRIDE_KM = 10
+TW_OVERRIDE_COUNT = 3
 
 
 # ---------- โหลดรายชื่อสาขา ----------
@@ -125,6 +129,7 @@ def attach_thaiwater(bs, metrics, stations, radius):
         near = sorted(((haversine(b["lat"], b["lon"], s["lat"], s["lon"]), s) for s in stations), key=lambda x: x[0])
         near = [(d, s) for d, s in near if d <= radius and s["sit"] is not None]
         m["tw_n"] = len(near)
+        m["tw_n5"] = sum(1 for _, s in near if s["sit"] >= 5)
         if near:
             d, s = max(near, key=lambda x: (x[1]["sit"], -x[0]))   # สถานีที่วิกฤตสุดในรัศมี
             m["tw"] = dict(name=s["name"], km=round(d, 1), sit=s["sit"], diff=s["diff"], time=s["time"])
@@ -269,9 +274,11 @@ def assess(b, m):
     for w in m.get("warn") or []:
         lvl = max(lvl, w["level"]); why.insert(0, f"ประกาศเตือน: {w['text'] or 'มีประกาศเตือนภัยในพื้นที่'}")
     if tw and tw["sit"] >= 4:
-        if tw["sit"] >= 5: lvl = max(lvl, 2)
+        forced = tw["sit"] >= 5 and (tw["km"] <= TW_OVERRIDE_KM or m.get("tw_n5", 0) >= TW_OVERRIDE_COUNT)
+        if forced: lvl = max(lvl, 2)
         why.append(f"สถานีวัดน้ำ {tw['name']} (ห่าง {tw['km']} กม.) {'ล้นตลิ่ง' if tw['sit'] >= 5 else 'น้ำสูงใกล้ตลิ่ง'}"
-                   + (f" — {tw['diff']}" if tw["diff"] else ""))
+                   + (f" — {tw['diff']}" if tw["diff"] else "")
+                   + (" (ไม่ยกระดับ: สถานีอยู่ไกลและมีสถานีล้นน้อย)" if tw["sit"] >= 5 and not forced else ""))
     if b["susc"] >= 4: why.append("พื้นที่เสี่ยงน้ำท่วมสูงตามประวัติ")
     if r is None and not m.get("tw_n") and not m.get("obs_n"): why.append("ไม่มีข้อมูลแม่น้ำ/สถานีวัดน้ำ ประเมินจากฝนอย่างเดียว")
     return dict(b, **m, score=round(score, 1), level=lvl, level_name=LEVELS[lvl], level_th=LEVEL_TH[lvl],
