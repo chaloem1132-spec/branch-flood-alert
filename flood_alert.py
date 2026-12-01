@@ -85,6 +85,17 @@ def _num(v):
     except (TypeError, ValueError): return None
 
 
+def fmt_diff(r):
+    """ข้อความเทียบระดับน้ำกับตลิ่ง: ตัดหน่วย (ม.) ที่ไม่มีตัวเลขออก ถ้ามีตัวเลขจริงใน diff_wl_bank ให้ต่อท้ายเป็น 'x.xx ม.'"""
+    text = (r.get("diff_wl_bank_text") or "").replace("( ม. )", "").replace("(ม.)", "").strip()
+    if any(ch.isdigit() for ch in text):
+        return text
+    num = _num(r.get("diff_wl_bank"))
+    if text and num is not None:
+        return f"{text} {abs(num):.2f} ม."
+    return text or None
+
+
 def parse_thaiwater(d):
     """แปลง JSON ของ ThaiWater เป็นรายการสถานี (อ่านแบบยืดหยุ่น: ข้ามแถวที่รูปแบบไม่ตรง)"""
     rows = (d.get("waterlevel_data") or {}).get("data") if isinstance(d, dict) else None
@@ -101,7 +112,7 @@ def parse_thaiwater(d):
             sit = r.get("situation_level")
             out.append(dict(name=(st.get("tele_station_name") or {}).get("th") or str(st.get("id")),
                             lat=lat, lon=lon, sit=int(sit) if sit is not None else None, time=r["waterlevel_datetime"],
-                            diff=r.get("diff_wl_bank_text") or r.get("diff_wl_bank"),
+                            diff=fmt_diff(r),
                             wl=_num(r.get("waterlevel_msl")), storage=_num(r.get("storage_percent"))))
         except (KeyError, TypeError, AttributeError, ValueError):
             continue
@@ -276,8 +287,10 @@ def assess(b, m):
     if tw and tw["sit"] >= 4:
         forced = tw["sit"] >= 5 and (tw["km"] <= TW_OVERRIDE_KM or m.get("tw_n5", 0) >= TW_OVERRIDE_COUNT)
         if forced: lvl = max(lvl, 2)
-        why.append(f"สถานีวัดน้ำ {tw['name']} (ห่าง {tw['km']} กม.) {'ล้นตลิ่ง' if tw['sit'] >= 5 else 'น้ำสูงใกล้ตลิ่ง'}"
-                   + (f" — {tw['diff']}" if tw["diff"] else "")
+        label = "ล้นตลิ่ง" if tw["sit"] >= 5 else "น้ำสูงใกล้ตลิ่ง"
+        detail = tw["diff"] or ""
+        status = detail if detail.startswith(label) else (f"{label} — {detail}" if detail else label)
+        why.append(f"สถานีวัดน้ำ {tw['name']} (ห่าง {tw['km']} กม.) {status}"
                    + (" (ไม่ยกระดับ: สถานีอยู่ไกลและมีสถานีล้นน้อย)" if tw["sit"] >= 5 and not forced else ""))
     if b["susc"] >= 4: why.append("พื้นที่เสี่ยงน้ำท่วมสูงตามประวัติ")
     if r is None and not m.get("tw_n") and not m.get("obs_n"): why.append("ไม่มีข้อมูลแม่น้ำ/สถานีวัดน้ำ ประเมินจากฝนอย่างเดียว")
