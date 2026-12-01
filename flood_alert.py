@@ -51,7 +51,7 @@ def load_branches(xlsx, geo_csv):
 
 
 # ---------- ดึงข้อมูล ----------
-def fetch(url, params, tries=3):
+def fetch(url, params, tries=6):
     q = url + "?" + urllib.parse.urlencode(params, safe=",")
     for i in range(tries):
         try:
@@ -61,7 +61,9 @@ def fetch(url, params, tries=3):
         except Exception as e:
             if i == tries - 1:
                 raise
-            time.sleep(3 * (i + 1))
+            wait = min(60, 5 * 2 ** i)
+            print(f"[retry] {type(e).__name__}: {e} — ลองใหม่ใน {wait} วินาที ({i + 1}/{tries - 1})", file=sys.stderr)
+            time.sleep(wait)
 
 
 def coords(bs):
@@ -404,7 +406,11 @@ def main():
         return
 
     bs = load_branches(a.xlsx, HERE / "branches_geo.csv")
-    metrics = collect_demo(bs) if a.demo else collect_live(bs)
+    try:
+        metrics = collect_demo(bs) if a.demo else collect_live(bs)
+    except Exception as e:
+        print(f"[error] ดึงข้อมูลพยากรณ์ฝน (Open-Meteo) ไม่ได้: {e}\n[error] คงแดชบอร์ดรอบก่อนไว้ จะลองใหม่ในรอบถัดไป", file=sys.stderr)
+        return
     stations, rs = [], []
     if not a.demo and not a.no_thaiwater:
         stations, warn = load_thaiwater(out)
