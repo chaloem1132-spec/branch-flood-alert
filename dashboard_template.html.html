@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>เฝ้าระวังน้ำท่วมสาขา</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>/*__LEAFLET_CSS__*/</style>
+<style>
+:root{--bg:#071318;--panel:#0c1d24;--card:#10262f;--line:#1c3843;--ink:#e6f1f3;--mute:#8aa5ad;--acc:#36c2b4;
+--l0:#3ecf8e;--l1:#f2c94c;--l2:#f2994a;--l3:#eb5757}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Sarabun,system-ui,sans-serif;overflow:hidden}
+header{position:fixed;inset:0 0 auto 0;height:54px;z-index:1000;display:flex;align-items:center;gap:14px;padding:0 14px;
+background:rgba(7,19,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.brand b{letter-spacing:.06em}.brand span{color:var(--mute)}
+#status{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#status.demo{color:#ffd166;font-weight:600}
+form{margin-left:auto;display:flex;gap:6px}
+input{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;width:250px;font:inherit}
+input::placeholder{color:var(--mute)}
+button,.seg span{font:inherit;cursor:pointer}
+form button{background:var(--acc);color:#05201d;border:0;border-radius:8px;padding:7px 12px;font-weight:700}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg span{padding:6px 10px;color:var(--mute);background:var(--card);font-size:13px}
+.seg span.on{background:var(--acc);color:#05201d;font-weight:700}
+#map{position:fixed;inset:54px 0 0 0;background:var(--bg)}
+.leaflet-container{background:#0a1a20;font-family:inherit}
+#panel{position:fixed;z-index:900;top:66px;right:12px;bottom:12px;width:372px;overflow:auto;display:flex;flex-direction:column;gap:10px;
+padding:2px;scrollbar-width:thin}
+.card{background:rgba(12,29,36,.96);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.05em}
+.big{font-size:17px;font-weight:700}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:700;font-size:12.5px;color:#0a1a20;background:var(--c)}
+.lv0{--c:var(--l0)}.lv1{--c:var(--l1)}.lv2{--c:var(--l2)}.lv3{--c:var(--l3)}
+.alerts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.al{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--card);border-radius:8px;border-left:4px solid var(--c);cursor:pointer}
+.al:hover,.row:hover{background:#15323d}.al b{flex:1}.al small{color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--acc))}
+.tabs{display:flex;gap:4px;margin:10px 0 8px;flex-wrap:wrap}
+.tabs span{padding:4px 9px;border-radius:7px;background:var(--card);color:var(--mute);cursor:pointer;font-size:12.5px;border:1px solid var(--line)}
+.tabs span.on{background:var(--acc);color:#05201d;font-weight:700;border-color:var(--acc)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kv span{color:var(--mute)}.kv b{text-align:right}
+.note{color:var(--mute);font-size:12.5px;margin-top:6px}
+ul.why{margin:8px 0 0;padding-left:18px}ul.why li{margin:2px 0}
+.spark{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:8px}
+.spark div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.spark i{display:block;background:#4aa3df;border-radius:3px 3px 0 0;margin-bottom:2px;min-height:2px}
+.layers label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+.layers input{width:auto;accent-color:var(--acc)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.filters span{padding:3px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);cursor:pointer;font-size:12.5px}
+.filters span.on{background:var(--c);color:#0a1a20;font-weight:700}
+.row{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;cursor:pointer}
+.row .sc{width:34px;text-align:center;font-weight:700;color:#0a1a20;background:var(--c);border-radius:6px;padding:1px 0}
+.row div{flex:1;min-width:0}.row small{display:block;color:var(--mute)}
+.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 10px;margin-top:8px}
+.pin{width:34px;height:34px;border-radius:50%;background:var(--c);color:#0a1a20;font-weight:700;display:flex;align-items:center;justify-content:center;
+border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);font-size:12.5px;position:relative}
+.pin.sel{outline:3px solid #fff;outline-offset:2px}
+.pin.pulse::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--c);animation:p 1.6s infinite}
+@keyframes p{from{transform:scale(1);opacity:.9}to{transform:scale(2.1);opacity:0}}
+.leaflet-tooltip{background:#0c1d24;color:#e6f1f3;border:1px solid #1c3843;font-family:inherit}
+.leaflet-tooltip-top:before{border-top-color:#1c3843}
+.wz{margin-top:4px}.wz .seg2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.wz .seg2 span{padding:3px 10px;border-radius:99px;border:1px solid var(--line);cursor:pointer;font-size:12.5px;color:var(--mute)}
+.wz .seg2 span.on{background:var(--acc);color:#0a1a20;font-weight:700;border-color:var(--acc)}
+.wz iframe{width:100%;height:300px;border:1px solid var(--line);border-radius:8px;background:#0c1d24}
+.foot{color:var(--mute);font-size:11.5px;padding:0 4px 4px}
+#sheet{display:none}
+@media(max-width:800px){
+ header{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}.brand span,#status{display:none}
+ form{margin-left:0;flex:1}input{width:100%}.seg{order:3}
+ #map{top:96px}
+ #panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46vh}
+}
+</style></head><body>
+<header>
+ <div class="brand"><i></i><b>เฝ้าระวังน้ำท่วม</b><span>· สาขาทั่วประเทศ</span></div>
+ <div id="status">กำลังโหลด…</div>
+ <form id="sf"><input id="q" placeholder="ค้นหาสาขา จังหวัด หรือสถานที่…" autocomplete="off"><button>ค้นหา</button></form>
+ <div class="seg" id="base"></div>
+</header>
+<div id="map"></div>
+<aside id="panel">
+ <section class="card" id="alert"></section>
+ <section class="card" id="detail"></section>
+ <section class="card wz" id="windy"><h3>แผนที่ฝน/ลม (Windy)</h3>
+  <div class="seg2" id="wzo"></div><div id="wzbox"><button class="btn" id="wzgo">โหลดแผนที่ Windy</button>
+  <div class="note">ต้องต่ออินเทอร์เน็ต · ใช้ดูประกอบ ไม่ได้นำไปคำนวณคะแนน</div></div></section>
+ <section class="card layers" id="layers"><h3>เลเยอร์</h3></section>
+ <section class="card"><h3>ทุกสาขา</h3><div class="filters" id="filters"></div><div id="list"></div></section>
+ <div class="foot">แหล่งข้อมูล: Open-Meteo (ฝน/ดิน), GloFAS (แม่น้ำ), ThaiWater (สถานีวัดน้ำ/ฝน) · เป็นการประเมินเบื้องต้น ใช้ร่วมกับประกาศ กรมอุตุฯ กรมชลประทาน และ ปภ. เสมอ</div>
+</aside>
+<script>/*__LEAFLET_JS__*/</script>
+<script>
+const D=__DATA__;
+const N=["ปกติ","เฝ้าระวัง","เตือนภัย","อันตราย"],COL=["#3ecf8e","#f2c94c","#f2994a","#eb5757"];
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f0=v=>v==null?"–":Number(v).toFixed(0),f1=v=>v==null?"–":Number(v).toFixed(1);
+let sel=null,filt=-1,tab=0,pointMarker=null,showAll=false;
+
+/* ---------- แผนที่ ---------- */
+const map=L.map("map",{zoomControl:true,attributionControl:true});
+/* แผนที่ฐานในตัว (ขอบเขตประเทศ) แสดงอยู่ใต้ภาพแผนที่ ใช้ได้แม้ออฟไลน์/โหลดภาพแผนที่ไม่ได้ */
+map.createPane("bg").style.zIndex=150;
+L.geoJSON(__BG__,{pane:"bg",interactive:false,style:f=>({color:"#3b7487",weight:1,fillColor:f.properties.n==="Thailand"?"#143340":"#0c1f26",fillOpacity:1})}).addTo(map);
+const BASES=[
+ ["มืด",L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap © CARTO"})],
+ ["OSM",L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"})],
+ ["Topo",L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:"© OpenTopoMap © OpenStreetMap"})],
+ ["ดาวเทียม",L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Esri World Imagery"})]];
+let curBase=BASES[0][1].addTo(map);
+$("base").innerHTML=BASES.map((b,i)=>`<span data-i="${i}" class="${i?"":"on"}">${b[0]}</span>`).join("");
+$("base").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;map.removeLayer(curBase);curBase=BASES[i][1].addTo(map);curBase.bringToBack();
+ [...$("base").children].forEach((c,j)=>c.classList.toggle("on",j==i))};
+const pad=()=>innerWidth>800?{paddingTopLeft:[30,30],paddingBottomRight:[410,30]}:{padding:[30,30]};
+map.fitBounds(D.results.map(x=>[x.lat,x.lon]),pad());
+
+const gBranch=L.layerGroup().addTo(map),gTW=L.layerGroup().addTo(map),gRain=L.layerGroup().addTo(map),markers={};
+D.tw_stations.forEach(t=>{const c=["#6fa8b5","#6fa8b5","#6fa8b5","#f2c94c","#f2994a","#eb5757"][t.sit]||"#6fa8b5";
+ L.circleMarker([t.lat,t.lon],{radius:t.sit>=4?7:5,color:"#fff",weight:1,fillColor:c,fillOpacity:.95})
+  .bindTooltip(`${esc(t.n)}<br>สถานีวัดน้ำ · ระดับ ${t.sit}/5${t.diff?"<br>"+esc(t.diff):""}`).addTo(gTW)});
+D.rain_stations.forEach(t=>L.circleMarker([t.lat,t.lon],{radius:4+Math.min(6,t.mm/15),color:"#9fd4ff",weight:1,fillColor:"#4aa3df",fillOpacity:.75})
+  .bindTooltip(`${esc(t.n)}<br>ฝน 24 ชม. ${f0(t.mm)} มม.`).addTo(gRain));
+D.results.forEach(x=>{
+ const ic=L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:`<div class="pin lv${x.level} ${x.level>=2?"pulse":""}" id="pin-${D.results.indexOf(x)}">${f0(x.score)}</div>`});
+ const m=L.marker([x.lat,x.lon],{icon:ic,zIndexOffset:x.level*100}).bindTooltip(`${esc(x.name)} · ${N[x.level]}`).addTo(gBranch);
+ m.on("click",e=>{L.DomEvent.stopPropagation(e);select(x)});markers[x.name]=m});
+
+/* ---------- เลเยอร์ ---------- */
+[["สาขา",gBranch],["สถานีวัดน้ำ ThaiWater ("+D.tw_stations.length+")",gTW],["สถานีฝน ThaiWater ("+D.rain_stations.length+")",gRain]].forEach(([t,g])=>{
+ const l=document.createElement("label");l.innerHTML=`<input type="checkbox" checked> ${t}`;
+ l.firstChild.onchange=e=>e.target.checked?g.addTo(map):map.removeLayer(g);$("layers").appendChild(l)});
+
+/* ---------- แผงขวา ---------- */
+$("status").textContent=(D.demo?"⚠ ข้อมูลจำลอง DEMO · ":"")+"ประเมินเมื่อ "+D.generated.replace("T"," ").slice(0,16)+" (เวลาไทย)";
+if(D.demo)$("status").classList.add("demo");
+
+function renderAlert(){
+ const hi=D.results.filter(x=>x.level>=2);
+ $("alert").innerHTML=`<h3>เตือนภัยตอนนี้</h3>`+(hi.length?`<div class="big" style="color:${COL[hi[0].level]}">${hi.length} สาขาระดับเตือนภัยขึ้นไป</div>
+ <div class="alerts">${hi.map(x=>`<div class="al lv${x.level}" data-n="${esc(x.name)}"><b>${esc(x.name)}</b><small>${N[x.level]} · ${f0(x.score)}</small></div>`).join("")}</div>`
+ :`<div class="big">ตอนนี้ไม่มีสาขาระดับเตือนภัยขึ้นไป</div><div class="note">เหลือง (เฝ้าระวัง) ${D.results.filter(x=>x.level==1).length} สาขา</div>`);
+}
+$("alert").onclick=e=>{const a=e.target.closest(".al");if(a)select(D.results.find(x=>x.name==a.dataset.n))};
+
+function stars(n){return"●".repeat(n)+"○".repeat(5-n)}
+function renderDetail(){
+ const x=sel;if(!x){$("detail").innerHTML=`<h3>รายละเอียด</h3><div class="note">แตะหมุดสาขา หรือ <b>แตะบนแผนที่เพื่อตรวจความเสี่ยงฝนของจุดใดก็ได้</b> (ต้องต่ออินเทอร์เน็ต)</div>`;return}
+ if(x.point)return;
+ const maxd=Math.max(35,...x.rain_daily),days=["วันนี้","+1","+2","+3"];
+ const panes=[
+  `<div class="kv"><span>ระดับความเสี่ยงพื้นที่ (ตามประวัติ)</span><b style="letter-spacing:2px">${stars(x.susc)}</b></div>
+   <div class="kv"><span>ความสูงพื้นที่</span><b>${x.elevation==null?"–":f0(x.elevation)+" ม."}</b></div>
+   ${x.note?`<div class="note">${esc(x.note)}</div>`:""}<div class="note">${esc(x.address)}</div>`,
+  `<div class="kv"><span>ฝนย้อนหลัง 3 วัน</span><b>${f0(x.rain_past3)} มม.</b></div>
+   <div class="kv"><span>ฝนย้อนหลัง 7 วัน</span><b>${f0(x.rain_past7)} มม.</b></div>
+   <div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,x.rain_past7/2)}%"></i></div>
+   <div class="kv"><span>ความชื้นดินชั้นบน</span><b>${x.soil==null?"–":f0(x.soil*100)+"%"}</b></div>
+   <div class="note">ดินอิ่มน้ำ ≈ 45% ขึ้นไป ฝนที่ตกตามมาจะไหลลงท่วมง่าย</div>`,
+  `<div class="kv"><span>ฝนคาด 72 ชม.</span><b>${f0(x.rain_next3)} มม.</b></div>
+   <div class="kv"><span>ฝนสูงสุดรายวัน</span><b>${f0(x.rain_peak)} มม.</b></div>
+   <div class="kv"><span>ความแรงสูงสุด</span><b>${f0(x.rain_hour_peak)} มม./ชม.</b></div>
+   <div class="kv"><span>โอกาสฝนตก</span><b>${f0(x.rain_prob)}%</b></div>
+   <div class="kv"><span>ฝนตรวจวัดจริง 24 ชม.</span><b>${x.obs?f0(x.obs.mm)+" มม. · "+x.obs.km+" กม.":"–"}</b></div>
+   <div class="spark">${x.rain_daily.map((v,i)=>`<div><i style="height:${Math.max(2,v/maxd*40)}px"></i>${f0(v)}<br>${days[i]}</div>`).join("")}</div>`,
+  `<div class="kv"><span>ปริมาณน้ำในแม่น้ำ (GloFAS)</span><b>${x.flow_ratio==null?"ไม่มีข้อมูล":x.flow_ratio.toFixed(1)+"× ของปกติ"}</b></div>
+   <div class="kv"><span>สถานีวัดน้ำที่วิกฤตสุด</span><b>${x.tw?esc(x.tw.name):(x.tw_n?"ปกติ":"–")}</b></div>
+   ${x.tw?`<div class="kv"><span>ระยะ / ระดับ</span><b>${x.tw.km} กม. · ${x.tw.sit}/5${x.tw.sit>=5?" (ล้นตลิ่ง)":x.tw.sit==4?" (ใกล้ล้นตลิ่ง)":""}</b></div>`:""}
+   <div class="note">สถานีอาจอยู่คนละสายน้ำกับสาขา ใช้เป็นสัญญาณเตือนประกอบ</div>`];
+ const parts=Object.entries(x.parts||{});
+ $("detail").innerHTML=`<h3>สาขาที่เลือก</h3><div class="big">${esc(x.name)}</div><div class="note" style="margin:0 0 6px">${esc(x.province)} · ${esc(x.region)}</div>
+  <span class="chip lv${x.level}">${N[x.level]}</span> <b style="margin-left:6px">${f0(x.score)}/100</b>
+  <div class="bar lv${x.level}" style="margin-top:6px"><i style="width:${x.score}%"></i></div>
+  ${x.reasons.length?`<ul class="why">${x.reasons.slice(0,showAll?99:3).map(r=>`<li>${r.startsWith("ประกาศเตือน")?"📢 ":""}${esc(r)}</li>`).join("")}</ul>
+  ${x.reasons.length>3?`<div class="note" style="cursor:pointer;color:var(--acc)" id="more">${showAll?"ย่อ":"ดูเหตุผลทั้งหมด ("+x.reasons.length+")"}</div>`:""}`:""}
+  <div class="tabs">${["พื้นที่เสี่ยง","ดินอิ่มน้ำ","ฝนตอนนี้","น้ำในลำน้ำ"].map((t,i)=>`<span data-t="${i}" class="${i==tab?"on":""}">${t}</span>`).join("")}</div>
+  <div>${panes[tab]}</div>
+  ${parts.length?`<div class="note" style="margin-top:10px">องค์ประกอบคะแนน: ${parts.map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}</div>`:""}
+  <button class="btn" id="zoom">ซูมไปที่สาขา</button>`;
+ $("zoom").onclick=()=>map.flyTo([x.lat,x.lon],11);
+ if($("more"))$("more").onclick=()=>{showAll=!showAll;renderDetail()};
+}
+$("detail").onclick=e=>{const t=e.target.dataset.t;if(t!=null&&sel&&!sel.point){tab=+t;renderDetail()}};
+
+function renderList(){
+ const cnt=[0,1,2,3].map(i=>D.results.filter(x=>x.level==i).length);
+ $("filters").innerHTML=[3,2,1,0].map(i=>`<span class="lv${i} ${filt==i?"on":""}" data-f="${i}">${N[i]} ${cnt[i]}</span>`).join("");
+ $("list").innerHTML=D.results.filter(x=>filt<0||x.level==filt).map(x=>`<div class="row lv${x.level}" data-n="${esc(x.name)}"><span class="sc">${f0(x.score)}</span>
+  <div><b>${esc(x.name)}</b><small>${esc(x.province)} · ฝนคาด ${f0(x.rain_next3)} มม.</small></div></div>`).join("");
+}
+$("filters").onclick=e=>{const f=e.target.dataset.f;if(f==null)return;filt=filt==+f?-1:+f;renderList()};
+$("list").onclick=e=>{const r=e.target.closest(".row");if(r)select(D.results.find(x=>x.name==r.dataset.n))};
+
+function select(x){
+ if(!x)return;sel=x;showAll=false;document.querySelectorAll(".pin").forEach(p=>p.classList.remove("sel"));
+ const p=$("pin-"+D.results.indexOf(x));if(p)p.classList.add("sel");
+ if(pointMarker){map.removeLayer(pointMarker);pointMarker=null}
+ renderDetail();if(wzLoaded)wzDraw();map.flyTo([x.lat,x.lon],Math.max(map.getZoom(),9),{duration:.6});
+ if(innerWidth<=800)$("panel").scrollTo({top:$("detail").offsetTop-8,behavior:"smooth"});
+}
+
+/* ---------- Windy (ฝังเป็นภาพประกอบ) ---------- */
+const WZ=[["rain","ฝน"],["radar","เรดาร์"],["wind","ลม"],["clouds","เมฆ"]];let wzOn="rain",wzLoaded=false;
+function wzDraw(){
+ $("wzo").innerHTML=WZ.map(([k,t])=>`<span data-o="${k}" class="${k==wzOn?"on":""}">${t}</span>`).join("");
+ if(!wzLoaded)return;
+ const c=sel?[sel.lat,sel.lon]:[13.0,101.0],z=sel?9:5;
+ $("wzbox").innerHTML=`<iframe loading="lazy" referrerpolicy="no-referrer" src="https://embed.windy.com/embed2.html?lat=${c[0]}&lon=${c[1]}&detailLat=${c[0]}&detailLon=${c[1]}&zoom=${z}&level=surface&overlay=${wzOn}&product=ecmwf&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&metricWind=default&metricTemp=default&radarRange=-1"></iframe>
+ <div class="note">${sel?"ศูนย์กลาง: "+esc(sel.name):"ภาพรวมประเทศไทย — เลือกสาขาเพื่อซูมไปที่สาขา"} · <a href="https://www.windy.com/${c[0]}/${c[1]}?${wzOn},${c[0]},${c[1]},${z}" target="_blank" rel="noopener" style="color:var(--acc)">เปิดใน Windy</a></div>`;
+}
+$("wzo").onclick=e=>{const o=e.target.dataset.o;if(o){wzOn=o;wzDraw()}};
+$("wzgo").onclick=()=>{wzLoaded=true;wzDraw()};
+wzDraw();
+
+/* ---------- ตรวจจุดใดก็ได้ (เรียก Open-Meteo จากเบราว์เซอร์) ---------- */
+const bkk=()=>new Date().toLocaleString("sv-SE",{timeZone:"Asia/Bangkok"});
+function pointScore(m){
+ let s=Math.min(30,m.next3/150*30)+Math.min(15,m.peak/90*15)+Math.min(15,m.past7/200*15),av=60;
+ if(m.hp!=null){s+=Math.min(10,m.hp/40*10);av+=10}
+ if(m.soil!=null){s+=Math.max(0,Math.min(10,(m.soil-.30)/.15*10));av+=10}
+ const sc=Math.min(100,s/av*100);let lv=[25,45,65].filter(t=>sc>=t).length;if(m.peak>=90)lv=Math.max(lv,2);return{sc,lv}}
+async function checkPoint(lat,lon,label){
+ sel={point:true};document.querySelectorAll(".pin").forEach(p=>p.classList.remove("sel"));
+ if(pointMarker)map.removeLayer(pointMarker);
+ pointMarker=L.circleMarker([lat,lon],{radius:14,color:"#fff",weight:2,dashArray:"4 4",fill:false}).addTo(map);
+ $("detail").innerHTML=`<h3>จุดที่เลือก</h3><div class="big">${esc(label||lat.toFixed(4)+", "+lon.toFixed(4))}</div><div class="note">กำลังตรวจข้อมูลฝน…</div>`;
+ try{
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=precipitation_sum&hourly=precipitation,soil_moisture_0_to_7cm&past_days=7&forecast_days=4&timezone=Asia%2FBangkok`;
+  const d=await (await fetch(u)).json();if(!d.daily)throw 0;
+  const today=bkk().slice(0,10),nowh=bkk().slice(0,13).replace(" ","T")+":00",dd=d.daily.time,pr=d.daily.precipitation_sum.map(v=>v||0);
+  const past=pr.filter((_,i)=>dd[i]<today),fut=pr.filter((_,i)=>dd[i]>=today),ht=d.hourly.time,i0=Math.max(0,ht.findIndex(t=>t>=nowh));
+  const hp=Math.max(0,...d.hourly.precipitation.slice(i0,i0+72).filter(v=>v!=null)),soil=d.hourly.soil_moisture_0_to_7cm[i0];
+  const m={next3:fut.slice(0,3).reduce((a,b)=>a+b,0),peak:Math.max(0,...fut.slice(0,3)),past7:past.reduce((a,b)=>a+b,0),hp,soil},r=pointScore(m);
+  if(sel.point!==true)return;
+  $("detail").innerHTML=`<h3>จุดที่เลือก</h3><div class="big">${esc(label||lat.toFixed(4)+", "+lon.toFixed(4))}</div>
+   <div class="note" style="margin:0 0 6px">${lat.toFixed(4)}, ${lon.toFixed(4)} · ความสูง ${f0(d.elevation)} ม.</div>
+   <span class="chip lv${r.lv}">${N[r.lv]}</span> <b style="margin-left:6px">${f0(r.sc)}/100</b>
+   <div class="bar lv${r.lv}" style="margin-top:6px"><i style="width:${r.sc}%"></i></div>
+   <div class="kv"><span>ฝนคาด 72 ชม.</span><b>${f0(m.next3)} มม.</b></div><div class="kv"><span>ฝนสูงสุดรายวัน</span><b>${f0(m.peak)} มม.</b></div>
+   <div class="kv"><span>ความแรงสูงสุด</span><b>${f0(hp)} มม./ชม.</b></div><div class="kv"><span>ฝนย้อนหลัง 7 วัน</span><b>${f0(m.past7)} มม.</b></div>
+   <div class="kv"><span>ความชื้นดิน</span><b>${soil==null?"–":f0(soil*100)+"%"}</b></div>
+   <div class="note">ประเมินจากฝนและความชื้นดินเท่านั้น ไม่รวมแม่น้ำ สถานีวัดน้ำ และความเสี่ยงพื้นที่ตามประวัติ</div>`;
+ }catch(e){$("detail").innerHTML=`<h3>จุดที่เลือก</h3><div class="big">${esc(label||"")}</div><div class="note">ดึงข้อมูลไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่</div>`}
+}
+map.on("click",e=>checkPoint(e.latlng.lat,e.latlng.lng));
+
+$("sf").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;
+ const hit=D.results.find(x=>(x.name+x.province).includes(q));if(hit)return select(hit);
+ try{const g=await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=th&country_code=TH&name="+encodeURIComponent(q))).json();
+  const r=g.results&&g.results[0];if(!r){$("detail").innerHTML=`<h3>ค้นหา</h3><div class="note">ไม่พบ "${esc(q)}"</div>`;return}
+  map.flyTo([r.latitude,r.longitude],11);checkPoint(r.latitude,r.longitude,r.name+(r.admin1?" · "+r.admin1:""))}
+ catch(_){$("detail").innerHTML=`<h3>ค้นหา</h3><div class="note">ค้นหาสถานที่ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)</div>`}};
+
+renderAlert();renderDetail();renderList();
+</script></body></html>
